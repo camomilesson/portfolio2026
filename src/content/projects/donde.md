@@ -1,6 +1,7 @@
 ---
 title: "Dónde"
-summary: "An image geolocation model combining StreetCLIP embeddings with geographically guided retrieval, evaluated on 1,816 street photographs from mainland Spain."
+summary: "A machine learning model that predicts where street photos were taken in mainland Spain."
+overview: "Dónde takes a street photo and predicts where it was taken. It uses StreetCLIP to find visually similar photos, then uses a geographic model to help choose among them. On 1,816 test photos from mainland Spain, it achieved a median location error of 44.7 km."
 category: "Machine learning"
 technologies: ["Python", "PyTorch", "StreetCLIP", "scikit-learn", "Next.js", "TypeScript", "Supabase"]
 featured: true
@@ -41,38 +42,14 @@ screenshots:
 draft: false
 ---
 
-## Where was this photograph taken?
+## How the model improved
 
-Dónde is a visual geolocation project for mainland Spain. Given a street photograph, the model predicts coordinates using the image's pixels and a collection of geolocated reference photographs from **OSV-5M**.
+For my Machine Learning project at Harbour.Space, I directed the experiments, evaluation, and demo design, with AI-assisted implementation. On the same development queries, switching from ResNet18 to StreetCLIP reduced the nearest-neighbor median error from **305.2 km to 89.9 km**.
 
-For this Machine Learning course project at Harbour.Space, I explored which visual representations and prediction methods could turn a photograph into a useful location estimate. I directed the experiments, evaluation, and demonstration design, with AI-assisted implementation.
+The final model ranks **58,491 geolocated OSV-5M reference photos** by visual similarity and the estimated probability of their area. It takes the five best matches and predicts the location of the reference closest to the others by weighted geographic distance.
 
-## Start with the representation
+## What the test showed
 
-Early experiments used ResNet features with regression, nearest neighbors, and neural prediction heads. The largest improvement came from changing the image representation: with the one-nearest-neighbor rule held fixed, development median error fell from **305.2 km with ResNet18 to 89.9 km with StreetCLIP**.
+The earlier hard-gate model had a median error of **99.7 km** on the same test photos. The final model also used more references, so the comparison captures the combined effect of several changes. Test images and capture sequences were held out of training, with a 1 km buffer around test locations. An earlier model had already been evaluated on these photos.
 
-The final system uses StreetCLIP's frozen pretrained vision encoder to turn each photograph into **768 image features**. I reused those weights rather than training a vision model from scratch. The comparison changes pretraining, architecture, and input resolution together, so it does not isolate a single cause for the improvement.
-
-## Add geography to visual retrieval
-
-Visual similarity alone can confuse places that look alike. Training coordinates define **60 geographic clusters**, and a logistic classifier learns to estimate their probabilities from image features.
-
-An early approach restricted retrieval to the most likely areas. The final model uses **soft geographic weighting**: each reference receives a score combining cosine similarity with the log probability of its area. This guides retrieval while keeping references outside the favored areas eligible.
-
-The model retrieves five photographs from **58,491 training references**. It then weights them by inverse cosine distance and selects their geographic medoid: the reference point with the smallest weighted distance to the others. The prediction is an actual reference location, which can be displayed alongside the retrieved photographs.
-
-## Evaluate the final pipeline
-
-On **1,816 official-test photographs from mainland Spain**, the frozen final model recorded **44.7 km median error**, **116.8 km mean error**, and **66.13% of predictions within 100 km**. The original hard-gate model recorded 99.7 km median error on the same photographs. This compares complete pipelines with different reference coverage.
-
-Held-out image IDs and capture sequences were excluded from training, with at least a 1 km separation from training references. Preprocessing and geographic clusters were fitted on training data only.
-
-The test set had already been evaluated for an earlier model, and a few images were later used in demonstrations. These are frozen-model results on a previously used test set. Repeated development selection, uneven geographic coverage, and unknown overlap with StreetCLIP's pretraining limit what the scores establish. Large errors remain, and the project does not establish performance outside mainland Spain.
-
-## Bring the model into a live demonstration
-
-I built a human-versus-AI classroom game to demonstrate the predictor. Students place map pins from their phones while the model processes the same photograph; the presenter reveals the locations, distance errors, and retrieved references.
-
-**Next.js on Vercel and Supabase** coordinate the shared interface and game state. An outbound Python worker keeps the model loaded on my laptop and returns live predictions without receiving the photograph's true coordinates. This made the model usable in a short presentation while keeping inference on local hardware.
-
-The repository contains the research notebook, experiment reports, predictor, and demonstration application. Running inference requires local model artifacts that are excluded from Git.
+I demonstrated the predictor in a classroom game. Students guessed locations on their phones while the model ran on my laptop. The reveal showed both sets of guesses alongside the retrieved reference photos.

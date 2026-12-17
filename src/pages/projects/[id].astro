@@ -24,7 +24,7 @@ const {Content} = await render(project);
         <ProjectLogo logo={project.data.logo} />
         <h1>{project.data.title}</h1>
       </div>
-      <p class="case-summary">{project.data.summary}</p>
+      <p class="case-summary">{project.data.overview ?? project.data.summary}</p>
       <div class="case-links">
         <a class="text-link" href={project.data.source}>Source on GitHub ↗</a>
         {project.data.live && <a class="text-link" href={project.data.live}>{project.data.liveLabel} ↗</a>}

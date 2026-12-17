@@ -4,7 +4,7 @@ import { glob } from 'astro/loaders';
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
-    title: z.string(), summary: z.string(), category: z.string(),
+    title: z.string(), summary: z.string(), overview: z.string().optional(), category: z.string(),
     technologies: z.array(z.string()), featured: z.boolean().default(false),
     order: z.number(), source: z.url(), live: z.url().optional(), liveLabel: z.string().default("Visit website"),
     accent: z.enum(['green', 'ochre', 'blue', 'rose', 'purple']),
